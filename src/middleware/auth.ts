@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/authService';
+import { UserRole } from '../entities/User';
 import { UnauthorizedError } from '../utils/errors';
 import { createLogger } from '../utils/logger';
 
@@ -11,6 +12,7 @@ declare global {
       user?: {
         userId: number;
         email: string;
+        role?: UserRole;
       };
     }
   }

@@ -8,24 +8,37 @@ const envSchema = Joi.object({
     .valid('development', 'production', 'test')
     .default('development'),
   PORT: Joi.number().default(3000),
+
+  // Database
   DB_HOST: Joi.string().required(),
   DB_PORT: Joi.number().default(3306),
   DB_USERNAME: Joi.string().required(),
   DB_PASSWORD: Joi.string().allow('').required(),
   DB_DATABASE: Joi.string().required(),
-  FRONTEND_URL: Joi.string().uri().default('http://localhost:4200'),
+  DB_SSL: Joi.alternatives().conditional('NODE_ENV', {
+    is: 'production',
+    then: Joi.boolean().required(),
+    otherwise: Joi.boolean().default(false),
+  }),
+
+  // JWT
   JWT_SECRET: Joi.string().min(32).required(),
   JWT_EXPIRES_IN: Joi.string().default('24h'),
+
+  // Frontend URL
+  FRONTEND_URL: Joi.string().uri().default('http://localhost:4200'),
+
+  // Email / SMTP
   SMTP_HOST: Joi.string().required(),
   SMTP_PORT: Joi.number().default(587),
   SMTP_USER: Joi.string().required(),
   SMTP_PASS: Joi.string().required(),
   EMAIL_FROM: Joi.string().email().required(),
-}).unknown();
+})
+  .unknown()
+  .prefs({ errors: { label: 'key' } });
 
-const { value: env, error } = envSchema
-  .prefs({ errors: { label: 'key' } })
-  .validate(process.env);
+const { value: env, error } = envSchema.validate(process.env);
 
 if (error) {
   throw new Error(`Environment validation error: ${error.message}`);
@@ -43,6 +56,7 @@ export const config = {
     username: env.DB_USERNAME as string,
     password: env.DB_PASSWORD as string,
     database: env.DB_DATABASE as string,
+    ssl: Boolean(env.DB_SSL),
   },
   frontendUrl: env.FRONTEND_URL as string,
   jwt: {
