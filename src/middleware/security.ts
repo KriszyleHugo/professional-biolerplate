@@ -11,6 +11,7 @@ export const helmetMiddleware = helmet({
 const allowedOrigins = [
   config.frontendUrl,
   'https://auth-frontend-kjvu.vercel.app',
+  'https://auth-frontend-kjvu-git-main-j-045d.vercel.app',
   'http://localhost:4200',
   'http://127.0.0.1:4200',
 ]
