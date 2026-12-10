@@ -8,10 +8,28 @@ export const helmetMiddleware = helmet({
   crossOriginEmbedderPolicy: false,
 });
 
+const allowedOrigins = [
+  config.frontendUrl,
+  'https://auth-frontend-kjvu.vercel.app',
+  'http://localhost:4200',
+  'http://127.0.0.1:4200',
+]
+  .filter(Boolean)
+  .map((url) => url.replace(/\/+$/, ''));
+
 export const corsMiddleware = cors({
-  origin: config.isProd
-    ? config.frontendUrl
-    : ['http://localhost:4200', 'http://localhost:3000'],
+  origin: (origin, callback) => {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
