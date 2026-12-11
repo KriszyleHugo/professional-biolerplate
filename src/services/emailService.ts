@@ -163,7 +163,7 @@ export class EmailService {
       });
 
       // For Ethereal, log the preview URL
-      if (config.email.host === 'smtp.ethereal.email') {
+      if (config.email.host === 'smtp-relay.brevo.com') {
         const previewUrl = nodemailer.getTestMessageUrl(info);
         logger.info('📧 Ethereal preview URL', { previewUrl });
       }
